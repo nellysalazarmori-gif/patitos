@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>¡Atrapa al patito! · Juego para Sofía</title>
+<style>
+  :root{ --ink:#1E293B; --navy:#1D3557; --gold:#FFC94A; --coral:#FF6B57; --nav-h:58px; }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+  body{font-family:'Fredoka','Nunito','Trebuchet MS',system-ui,sans-serif;color:var(--ink);background:#7CC8F8;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;user-select:none}
+  #scene{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:none}
+
+  .nav{position:fixed;top:0;left:0;right:0;z-index:20;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;
+    background:rgba(29,53,87,.64);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:2px solid rgba(255,255,255,.18)}
+  .brand{display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:1rem;line-height:1.05}
+  .brand .ic{width:36px;height:36px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:1.25rem;box-shadow:0 3px 0 #C88D16}
+  .brand small{display:block;font-weight:600;font-size:.7rem;color:#D8F3DC}
+
+  .counter{display:flex;gap:5px;padding:4px 9px;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.32);border-radius:999px;list-style:none;margin:0}
+  .counter li{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.24);font-size:.95rem;filter:grayscale(1);opacity:.5;transition:all .3s}
+  .counter li.got{background:var(--gold);filter:none;opacity:1;box-shadow:0 0 0 2px #fff,0 0 12px rgba(255,201,74,.95);transform:scale(1.12)}
+
+  .snd{display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:800;font-size:.88rem;color:var(--ink);
+    background:#fff;border:0;border-radius:999px;padding:8px 13px;box-shadow:0 3px 0 rgba(0,0,0,.22)}
+  .snd[aria-pressed="true"]{background:var(--gold)}
+
+  #banner{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--nav-h) + 10px);z-index:16;width:max-content;max-width:92vw;
+    background:rgba(20,38,70,.9);color:#fff;border:3px solid var(--gold);border-radius:999px;padding:8px 18px;text-align:center;
+    font-weight:800;font-size:1.02rem;box-shadow:0 8px 20px rgba(0,0,0,.26);pointer-events:none}
+
+  .panel{position:fixed;z-index:19;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(20,38,70,.28)}
+  .panel[hidden]{display:none}
+  .card{width:100%;max-width:420px;background:rgba(255,253,245,.97);border:4px solid #fff;border-radius:30px;padding:24px 22px;text-align:center;
+    box-shadow:0 10px 0 rgba(29,53,87,.18),0 20px 40px rgba(0,0,0,.28)}
+  h1{font-weight:900;color:var(--navy);margin:0 0 8px;font-size:clamp(1.7rem,5.2vw,2.2rem);line-height:1.08}
+  h1 .accent{color:var(--coral)}
+  .lead{font-size:1rem;font-weight:700;color:#475569;margin:0 0 18px;line-height:1.4}
+  .btn-go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:68px;padding:12px 30px;cursor:pointer;
+    border:4px solid #fff;border-radius:999px;color:#fff;font-family:inherit;font-weight:900;font-size:1.22rem;
+    background:linear-gradient(180deg,#FF8370,#FF5C47);box-shadow:0 7px 0 #C53F2E,0 0 24px rgba(255,107,87,.85);animation:pulse 1.2s ease-in-out infinite}
+  .btn-go:active{transform:translateY(5px)}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+
+  @media (max-width:600px){
+    .brand small{display:none}
+    #banner{font-size:.94rem;padding:7px 14px}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="scene"></canvas>
+
+<header class="nav">
+  <div class="brand">
+    <div class="ic">🐥</div>
+    <div>Atrapa al patito<small>Juego de dedito para Sofía</small></div>
+  </div>
+  <ul class="counter" id="counter">
+    <li>🐥</li><li>🐥</li><li>🐥</li><li>🐥</li><li>🐥</li>
+  </ul>
+  <button class="snd" id="btn-snd" type="button" aria-pressed="true">🔊 Sonido</button>
+</header>
+
+<div id="banner">👆 Atrapa un patito con tu dedito y llévalo al huevito</div>
+
+<section class="panel" id="final" hidden>
+  <div class="card">
+    <h1>¡Bravo, <span class="accent">Sofía</span>! 🌈</h1>
+    <p class="lead">¡Atrapaste a todos los patitos y los llevaste al huevito mágico!</p>
+    <button class="btn-go" id="btn-restart" type="button">🔄 ¡Jugar otra vez!</button>
+  </div>
+</section>
+
+<script>
+(function(){
+  /* =========================================================
+     1. AUDIO + VOZ EN ESPAÑOL
+     ========================================================= */
+  var audioCtx = null, soundOn = true;
+  function ensureAudio(){
+    if(!soundOn) return null;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }catch(e){ return null; }
+  }
+  function tone(f, d, type, v, slide){
+    var c = ensureAudio(); if(!c) return;
+    var o = c.createOscillator(), g = c.createGain(), now = c.currentTime;
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, now);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide, now + d);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(v || 0.14, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, now + d);
+    o.connect(g); g.connect(c.destination); o.start(now); o.stop(now + d + 0.03);
+  }
+  var SFX = {
+    grab:  function(){ tone(440,0.1,'sine',0.15,660); },
+    quack: function(){ tone(560,0.12,'sawtooth',0.08,360); setTimeout(function(){tone(520,0.13,'sawtooth',0.07,340);},140); },
+    drop:  function(){ [523,659,784].forEach(function(f,i){ setTimeout(function(){tone(f,0.2,'sine',0.13);}, i*75); }); },
+    win:   function(){ [523,659,784,1046,1318].forEach(function(f,i){ setTimeout(function(){tone(f,0.3,'sine',0.14);}, i*95); }); }
+  };
+  function speak(text){
+    document.getElementById('banner').textContent = text;
+    if(!soundOn || !('speechSynthesis' in window)) return;
+    try{
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'es-ES'; u.rate = 0.98; u.pitch = 1.14;
+      var vs = window.speechSynthesis.getVoices();
+      var es = vs.find(function(v){ return v.lang.indexOf('es')===0 && /female|paulina|monica|helena|sabina|lucia|laura/i.test(v.name); })
+            || vs.find(function(v){ return v.lang.indexOf('es')===0; });
+      if(es) u.voice = es;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  document.getElementById('btn-snd').addEventListener('click', function(){
+    soundOn = !soundOn;
+    this.setAttribute('aria-pressed', String(soundOn));
+    this.textContent = soundOn ? '🔊 Sonido' : '🔇 Silencio';
+    if(!soundOn && 'speechSynthesis' in window) try{window.speechSynthesis.cancel();}catch(e){}
+    if(soundOn){ ensureAudio(); SFX.grab(); }
+  });
+
+  /* =========================================================
+     2. MOTOR TÁCTIL DE ARRASTRE (VARIOS PATITOS -> HUEVITO)
+     ========================================================= */
+  var canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
+  var W = 1, H = 1, isPortrait = true;
+  function resize(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    isPortrait = H > W * 1.05;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  var PALETTES = [
+    { name: 'amarillo', a: '#FFE066', b: '#F5B800' },
+    { name: 'celeste',  a: '#90E0EF', b: '#38A3D1' },
+    { name: 'rosado',   a: '#FFAFCC', b: '#E86CA0' },
+    { name: 'menta',    a: '#80ED99', b: '#38B068' },
+    { name: 'durazno',  a: '#FFBE86', b: '#EB7A3C' }
+  ];
+
+  var ducks = [], particles = [], dragging = null, dragOffX = 0, dragOffY = 0;
+  var savedCount = 0, eggBounce = 0, showRainbow = false;
+
+  function getEggPos(){
+    // En celular vertical: patitos arriba/centro, huevito abajo; en horizontal: patitos izquierda, huevito derecha
+    if(isPortrait) return { x: W * 0.5, y: H * 0.80, r: Math.min(W, H) * 0.16 };
+    return { x: W * 0.82, y: H * 0.56, r: Math.min(W, H) * 0.17 };
+  }
+
+  function initDucks(){
+    ducks = []; savedCount = 0; showRainbow = false; dragging = null;
+    var lis = document.querySelectorAll('#counter li');
+    lis.forEach(function(li){ li.classList.remove('got'); });
+    document.getElementById('final').hidden = true;
+    document.getElementById('banner').textContent = '👆 Atrapa un patito con tu dedito y llévalo al huevito';
+
+    for(var i=0;i<5;i++){
+      var pal = PALETTES[i];
+      var startX = isPortrait ? W*(0.18 + (i%3)*0.32) : W*(0.14 + (i%2)*0.22);
+      var startY = isPortrait ? H*(0.28 + Math.floor(i/3)*0.18) : H*(0.28 + i*0.13);
+      var angle = Math.random() * Math.PI * 2;
+      var speed = 0.55 + Math.random() * 0.45; // Movimiento suave y fácil de atrapar
+      ducks.push({
+        id: i, pal: pal, x: startX, y: startY,
+        vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+        saved: false, scale: 1
+      });
+    }
+  }
+  initDucks();
+
+  function burst(x, y, cols, n){
+    for(var i=0;i<(n||20);i++){
+      var a = (Math.PI*2*i)/(n||20) + Math.random()*0.3, sp = 2.2 + Math.random()*4.8;
+      particles.push({ x: x, y: y, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 2.2, r: 5+Math.random()*7, col: cols[i%cols.length], life: 1 });
+    }
+  }
+
+  function clay(x, y, rx, ry, a, b, rot){
+    ctx.save(); ctx.translate(x, y); if(rot) ctx.rotate(rot);
+    var g = ctx.createRadialGradient(-rx*0.3, -ry*0.35, rx*0.1, 0, 0, Math.max(rx,ry)*1.15);
+    g.addColorStop(0, a); g.addColorStop(1, b);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.34)';
+    ctx.beginPath(); ctx.ellipse(-rx*0.26, -ry*0.3, rx*0.24, ry*0.13, -0.35, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawDuck(d, sc, t, isDrag){
+    ctx.save();
+    ctx.translate(d.x, d.y);
+    var flip = d.vx >= 0 ? 1 : -1;
+    var s = sc * (isDrag ? 1.18 : 0.96);
+    ctx.scale(flip * s, s);
+    var bob = isDrag ? 0 : Math.sin(t*4 + d.id) * 3.5;
+
+    ctx.fillStyle = isDrag ? 'rgba(20,45,35,0.16)' : 'rgba(20,45,35,0.22)';
+    ctx.beginPath(); ctx.ellipse(0, isDrag ? 46 : 36, 36, 9, 0, 0, Math.PI*2); ctx.fill();
+    clay(-12, 32, 11, 5.5, '#FFA94D', '#E8590C', 0);
+    clay(12, 32, 11, 5.5, '#FFA94D', '#E8590C', 0);
+    clay(0, 6 + bob, 36, 29, d.pal.a, d.pal.b, 0);
+    clay(-6, 8 + bob, 18, 12, d.pal.b, d.pal.b, -0.2 + Math.sin(t*(isDrag?18:5)+d.id)*0.22);
+    clay(12, -26 + bob, 24, 23, d.pal.a, d.pal.b, 0);
+    clay(36, -23 + bob, 13, 7, '#FF922B', '#D9480F', 0.05);
+    ctx.fillStyle = 'rgba(255,107,107,0.38)';
+    ctx.beginPath(); ctx.ellipse(20, -16 + bob, 6, 4, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#141B2D'; ctx.beginPath(); ctx.arc(19, -31 + bob, 4.8, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(17.8, -32.2 + bob, 1.8, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function getPt(e){
+    var rect = canvas.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  canvas.addEventListener('pointerdown', function(e){
+    ensureAudio();
+    var pt = getPt(e);
+    // Buscar el patito no guardado más cercano (zona generosa de 72px para dedito de 2 años)
+    var best = null, bestDist = 78;
+    for(var i=ducks.length-1;i>=0;i--){
+      var d = ducks[i];
+      if(d.saved) continue;
+      var dist = Math.hypot(d.x - pt.x, d.y - pt.y);
+      if(dist < bestDist){ bestDist = dist; best = d; }
+    }
+    if(best){
+      dragging = best;
+      dragOffX = best.x - pt.x;
+      dragOffY = best.y - pt.y;
+      try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
+      SFX.grab(); SFX.quack();
+    }
+  });
+
+  canvas.addEventListener('pointermove', function(e){
+    if(!dragging) return;
+    var pt = getPt(e);
+    dragging.x = Math.max(36, Math.min(W - 36, pt.x + dragOffX));
+    dragging.y = Math.max(90, Math.min(H - 36, pt.y + dragOffY));
+  });
+
+  function releaseDrag(){
+    if(!dragging) return;
+    var egg = getEggPos();
+    var dist = Math.hypot(dragging.x - egg.x, dragging.y - egg.y);
+    if(dist < egg.r * 1.45){
+      dragging.saved = true;
+      savedCount++;
+      eggBounce = 1.0;
+      var lis = document.querySelectorAll('#counter li');
+      if(lis[savedCount - 1]) lis[savedCount - 1].classList.add('got');
+      burst(egg.x, egg.y, ['#FFC94A','#FF6B57','#74D4FF','#80ED99','#FFFFFF'], 24);
+      if(savedCount >= 5){
+        showRainbow = true;
+        SFX.win();
+        speak('¡Bravo, Sofía! ¡Llevaste todos los patitos al huevito!');
+        setTimeout(function(){ document.getElementById('final').hidden = false; }, 1200);
+      } else {
+        SFX.drop();
+        var faltan = 5 - savedCount;
+        speak('¡Muy bien, Sofía! ¡Faltan ' + faltan + (faltan===1?' patito!':' patitos!'));
+      }
+    }
+    dragging = null;
+  }
+
+  canvas.addEventListener('pointerup', releaseDrag);
+  canvas.addEventListener('pointercancel', releaseDrag);
+
+  document.getElementById('btn-restart').addEventListener('click', function(){
+    ensureAudio(); SFX.grab();
+    initDucks();
+  });
+
+  function render(ms){
+    var t = ms * 0.001;
+    var unit = Math.min(W, H) / 680;
+    var sc = Math.max(0.76, Math.min(1.18, unit));
+
+    // Fondo pradera + cielo suave
+    var sky = ctx.createLinearGradient(0, 0, 0, H*0.42);
+    sky.addColorStop(0, '#72C9F8'); sky.addColorStop(1, '#D7F3FF');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+    // Arcoíris al ganar
+    if(showRainbow){
+      ['#FF6B6B','#FFA94D','#FFD43B','#69DB7C','#4DABF7','#B197FC'].forEach(function(c, idx){
+        ctx.strokeStyle = c; ctx.lineWidth = 11*sc; ctx.globalAlpha = 0.8;
+        ctx.beginPath(); ctx.arc(W*0.5, H*0.42, (190 - idx*11)*sc, Math.PI, Math.PI*2); ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    // Pradera verde clara
+    ctx.fillStyle = '#7ED474';
+    ctx.fillRect(0, H*0.24, W, H*0.76);
+
+    // Zona de laguna azul suave donde nadan los patitos
+    var pondX = isPortrait ? W*0.5 : W*0.35;
+    var pondY = isPortrait ? H*0.44 : H*0.56;
+    var pondRX = isPortrait ? W*0.44 : W*0.30;
+    var pondRY = isPortrait ? H*0.21 : H*0.33;
+    clay(pondX, pondY, pondRX, pondRY, '#8EE3FF', '#4CC9F0', 0);
+
+    // HUEVITO DESTINO LUMINOSO al otro lado
+    var egg = getEggPos();
+    var pulse = 1 + Math.sin(t * (dragging ? 8 : 3.5)) * (dragging ? 0.09 : 0.03) + eggBounce * 0.16;
+    if(eggBounce > 0) eggBounce = Math.max(0, eggBounce - 0.04);
+
+    // Halo brillante pulsante (más intenso cuando Sofía lleva un patito en el dedo)
+    var haloR = egg.r * (dragging ? 1.42 : 1.15) * pulse;
+    var hg = ctx.createRadialGradient(egg.x, egg.y, egg.r*0.3, egg.x, egg.y, haloR);
+    hg.addColorStop(0, dragging ? 'rgba(255,212,59,0.75)' : 'rgba(255,243,176,0.55)');
+    hg.addColorStop(1, 'rgba(255,212,59,0)');
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.arc(egg.x, egg.y, haloR, 0, Math.PI*2); ctx.fill();
+
+    // Nido + Huevo grande
+    ctx.save(); ctx.translate(egg.x, egg.y); ctx.scale(pulse * sc, pulse * sc);
+    clay(0, 44, 68, 22, '#DDA15E', '#9C6644', 0);
+    clay(0, 0, 46, 58, '#FFF9EC', '#E5D3B3', 0);
+    // Estrellita dorada pintada en el huevo
+    ctx.font = '32px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('⭐', 0, 4);
+    ctx.restore();
+
+    // Línea guía punteada cuando Sofía está arrastrando un patito
+    if(dragging){
+      ctx.save();
+      ctx.setLineDash([10, 10]); ctx.lineDashOffset = -t * 40;
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(dragging.x, dragging.y); ctx.lineTo(egg.x, egg.y); ctx.stroke();
+      ctx.restore();
+    }
+
+    // Mover y dibujar los patitos libres
+    var minX = pondX - pondRX*0.78, maxX = pondX + pondRX*0.78;
+    var minY = Math.max(115, pondY - pondRY*0.74), maxY = pondY + pondRY*0.74;
+
+    ducks.forEach(function(d){
+      if(d.saved || d === dragging) return;
+      d.x += d.vx; d.y += d.vy;
+      if(d.x < minX || d.x > maxX){ d.vx *= -1; d.x = Math.max(minX, Math.min(maxX, d.x)); }
+      if(d.y < minY || d.y > maxY){ d.vy *= -1; d.y = Math.max(minY, Math.min(maxY, d.y)); }
+      drawDuck(d, sc, t, false);
+    });
+
+    // Dibujar al patito arrastrado encima de todo
+    if(dragging) drawDuck(dragging, sc, t, true);
+
+    // Partículas de celebración
+    for(var p=particles.length-1;p>=0;p--){
+      var pt = particles[p];
+      pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.14; pt.life -= 0.022;
+      if(pt.life <= 0){ particles.splice(p,1); continue; }
+      ctx.globalAlpha = pt.life; ctx.fillStyle = pt.col;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>

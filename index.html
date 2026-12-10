@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Patitos 🐥" />
+  <title>Juegos de Patitos 🐥</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      min-height: 100svh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+      background: linear-gradient(180deg, #FFF9E6 0%, #FFEED6 55%, #E8F6FF 100%);
+      color: #2B2D42;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: max(24px, env(safe-area-inset-top)) 18px max(32px, env(safe-area-inset-bottom));
+    }
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    .duck-hero {
+      font-size: 56px;
+      line-height: 1;
+      margin-bottom: 6px;
+      filter: drop-shadow(0 6px 10px rgba(255, 190, 60, 0.35));
+    }
+    h1 {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      color: #1F2937;
+      letter-spacing: -0.02em;
+    }
+    p.sub {
+      margin: 6px 0 0;
+      font-size: 15px;
+      color: #5B6478;
+    }
+    .grid {
+      width: 100%;
+      max-width: 520px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    a.card {
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      border-radius: 24px;
+      box-shadow: 0 10px 24px rgba(31, 41, 55, 0.08), inset 0 -4px 0 rgba(0, 0, 0, 0.06);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    a.card:active {
+      transform: scale(0.97);
+    }
+    .c1 { background: linear-gradient(135deg, #FFF3B0 0%, #FFD966 100%); }
+    .c2 { background: linear-gradient(135deg, #D6F2FF 0%, #8FD3FE 100%); }
+    .c3 { background: linear-gradient(135deg, #FFD9E8 0%, #FFACC7 100%); }
+    .c4 { background: linear-gradient(135deg, #D9F7E4 0%, #8EE5B2 100%); }
+    .ico {
+      width: 64px;
+      height: 64px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+    }
+    .txt h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: #1F2937;
+    }
+    .txt span {
+      display: block;
+      margin-top: 4px;
+      font-size: 14px;
+      color: #374151;
+      opacity: 0.9;
+    }
+    .play {
+      margin-left: auto;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    footer {
+      margin-top: 26px;
+      font-size: 12px;
+      color: #6B7280;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="duck-hero">🐥</div>
+    <h1>Juegos de Patitos</h1>
+    <p class="sub">Toca un patito para jugar</p>
+  </header>
+
+  <main class="grid">
+    <a class="card c1" href="./el-patito-del-cascaron-duro.html">
+      <div class="ico">🥚</div>
+      <div class="txt">
+        <h2>El Patito del Cascarón Duro</h2>
+        <span>Cuento interactivo para ayudar al patito a nacer</span>
+      </div>
+      <div class="play">▶</div>
+    </a>
+
+    <a class="card c2" href="./el-patito-del-puente.html">
+      <div class="ico">🌉</div>
+      <div class="txt">
+        <h2>El Patito del Puente</h2>
+        <span>Cruza el puente y el río con botones mágicos</span>
+      </div>
+      <div class="play">▶</div>
+    </a>
+
+    <a class="card c3" href="./atrapa-el-patito.html">
+      <div class="ico">🐣</div>
+      <div class="txt">
+        <h2>¡Atrapa al Patito!</h2>
+        <span>Lleva los patitos con tu dedito hasta el huevito</span>
+      </div>
+      <div class="play">▶</div>
+    </a>
+
+    <a class="card c4" href="./patitos-de-colores.html">
+      <div class="ico">🌈</div>
+      <div class="txt">
+        <h2>Patitos de Colores</h2>
+        <span>Juego Montessori para ordenar por colores</span>
+      </div>
+      <div class="play">▶</div>
+    </a>
+  </main>
+
+  <footer>Guárdame en tu pantalla de inicio: Compartir → Añadir a pantalla de inicio</footer>
+</body>
+</html>

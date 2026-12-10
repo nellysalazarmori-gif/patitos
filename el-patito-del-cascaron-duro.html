@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El patito del cascarón duro · Cuento-juego para Sofía</title>
+<style>
+  :root{
+    --ink:#1E293B; --navy:#1D3557; --cream:#FFFDF5; --gold:#FFC94A;
+    --coral:#FF6B57; --mint:#4ECDC4; --leaf:#3A9D68; --card:rgba(255,252,244,.95); --nav-h:60px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+  body{font-family:'Fredoka','Nunito','Trebuchet MS',system-ui,sans-serif;color:var(--ink);background:#7CC8F8;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;user-select:none}
+  #scene{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:manipulation}
+
+  .nav{position:fixed;top:0;left:0;right:0;z-index:20;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;
+    background:rgba(29,53,87,.65);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:2px solid rgba(255,255,255,.18)}
+  .brand{display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:1rem;line-height:1.05}
+  .brand .ic{width:36px;height:36px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:1.25rem;box-shadow:0 3px 0 #C88D16}
+  .brand small{display:block;font-weight:600;font-size:.7rem;color:#D8F3DC;margin-top:1px}
+
+  .stars{display:flex;gap:5px;padding:3px 7px;list-style:none;margin:0;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.28);border-radius:999px}
+  .stars[hidden]{display:none}
+  .star{display:flex;align-items:center;gap:4px;padding:2px 8px 2px 2px;border-radius:999px;font-weight:800;font-size:.82rem;color:rgba(255,255,255,.65)}
+  .star .st{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);font-size:.95rem;filter:grayscale(1);opacity:.55;transition:all .35s}
+  .star.got{color:#fff}
+  .star.got .st{background:var(--gold);filter:none;opacity:1;box-shadow:0 0 0 2px #fff,0 0 12px rgba(255,201,74,.9);transform:scale(1.08)}
+
+  .snd{display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:800;font-size:.9rem;color:var(--ink);
+    background:#fff;border:0;border-radius:999px;padding:8px 13px;box-shadow:0 3px 0 rgba(0,0,0,.22)}
+  .snd[aria-pressed="true"]{background:var(--gold)}
+
+  #subs{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--nav-h) + 12px);z-index:17;width:max-content;max-width:min(640px,92vw);
+    background:rgba(20,38,70,.92);color:#fff;border:3px solid var(--c,#FFC94A);border-radius:22px;padding:11px 18px 13px;text-align:center;
+    font-weight:700;font-size:1.1rem;line-height:1.3;box-shadow:0 10px 26px rgba(0,0,0,.32)}
+  #subs[hidden]{display:none}
+  #subs b{display:block;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--c,#FFC94A);margin-bottom:3px}
+
+  #hint{position:fixed;z-index:16;left:50%;bottom:112px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;pointer-events:none;
+    background:rgba(255,255,255,.95);color:var(--navy);border:3px solid var(--gold);border-radius:999px;padding:7px 16px;font-weight:800;font-size:.98rem;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+  #hint[hidden]{display:none}
+  #hint .dots{display:inline-flex;gap:5px}
+  #hint .dots i{width:13px;height:13px;border-radius:50%;background:#E2E8F0;border:2px solid #94A3B8;display:inline-block}
+  #hint .dots i.on{background:var(--gold);border-color:#C88D16;box-shadow:0 0 8px var(--gold)}
+
+  .panel{position:fixed;z-index:15;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:calc(var(--nav-h) + 12px) 14px calc(18px + env(safe-area-inset-bottom));pointer-events:none}
+  .panel[hidden]{display:none}
+  .card{pointer-events:auto;width:100%;max-width:480px;background:var(--card);border:4px solid #fff;border-radius:28px;padding:20px 22px 20px;text-align:center;
+    box-shadow:0 8px 0 rgba(29,53,87,.16),0 18px 36px rgba(0,0,0,.24)}
+  .kicker{display:inline-flex;align-items:center;gap:7px;font-weight:800;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--leaf);margin:0 0 6px}
+  .kicker .dot{width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px #FFE8A3}
+  h1{font-weight:900;color:var(--navy);margin:0 0 8px;line-height:1.06;font-size:clamp(1.65rem,5vw,2.35rem)}
+  h1 .accent{color:var(--coral)}
+  .lead{font-size:1rem;font-weight:700;color:#475569;margin:0 0 16px;line-height:1.4}
+
+  .play{position:fixed;z-index:18;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 12px calc(16px + env(safe-area-inset-bottom));pointer-events:none}
+  .play[hidden]{display:none}
+  .play-wrap{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:720px;flex-wrap:wrap}
+  .opt{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:66px;padding:10px 22px;cursor:pointer;
+    border:4px solid #fff;border-radius:999px;color:var(--ink);font-family:inherit;font-weight:800;font-size:1.12rem;line-height:1.1;
+    background:radial-gradient(ellipse 70% 45% at 50% 16%,rgba(255,255,255,.8) 0,rgba(255,255,255,0) 100%),var(--bg,#FFD97A);
+    box-shadow:inset 0 -6px 0 rgba(0,0,0,.12),0 7px 0 var(--sh,#C99620),0 12px 20px rgba(0,0,0,.24);
+    transition:transform .12s}
+  .opt:active{transform:translateY(5px) scale(.97);box-shadow:0 2px 0 var(--sh,#C99620)}
+  .opt-go{--bg:#FF6B57;--sh:#C53F2E;color:#fff;font-size:1.22rem;padding:12px 28px;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+  .opt-a{--bg:#AEE5FF;--sh:#579EC4}
+  .opt-b{--bg:#FFE082;--sh:#C99620}
+  .opt-c{--bg:#B7F0D0;--sh:#3A9D68}
+  .opt .emo{font-size:1.5rem;line-height:1}
+  .replay{pointer-events:auto;width:54px;height:54px;border-radius:50%;border:3px solid #fff;background:#fff;color:var(--navy);font-size:1.3rem;cursor:pointer;
+    display:grid;place-items:center;box-shadow:0 5px 0 #94A3B8,0 8px 16px rgba(0,0,0,.22)}
+  .replay:active{transform:translateY(4px)}
+
+  .badges-final{display:flex;justify-content:center;gap:8px;margin:10px 0 16px;flex-wrap:wrap}
+  .badges-final span{background:#FFF7DB;border:2px solid var(--gold);border-radius:999px;padding:5px 12px;font-weight:800;font-size:.9rem;color:var(--navy)}
+
+  @media (max-width:640px){
+    .brand small{display:none}
+    .star em{display:none}
+    #subs{font-size:.98rem;padding:9px 14px}
+    .opt{min-height:58px;font-size:1rem;padding:9px 16px}
+    .opt-go{width:100%}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="scene" aria-label="Cuento-juego ilustrado estilo plastilina: El patito del cascarón duro"></canvas>
+
+<header class="nav">
+  <div class="brand">
+    <div class="ic">🐥</div>
+    <div>Cuentos para Sofía<small>Escrito por mamá Nelly</small></div>
+  </div>
+  <ul class="stars" id="stars" hidden>
+    <li class="star" id="st-val"><span class="st">⭐</span><em>Valentía</em></li>
+    <li class="star" id="st-ami"><span class="st">🧡</span><em>Amistad</em></li>
+    <li class="star" id="st-amo"><span class="st">💛</span><em>Amor</em></li>
+  </ul>
+  <button class="snd" id="btn-snd" type="button" aria-pressed="true">🔊 Sonido</button>
+</header>
+
+<div id="subs" hidden><b></b><span></span></div>
+<div id="hint" hidden><span id="hint-tx"></span><span class="dots" id="hint-dots"></span></div>
+
+<!-- PORTADA -->
+<section class="panel" id="hero">
+  <div class="card">
+    <p class="kicker"><span class="dot"></span>Cuento-juego interactivo · Para Sofía</p>
+    <h1>El patito del <span class="accent">cascarón duro</span></h1>
+    <p class="lead">Toca los botones para ayudar al patito a romper su cascarón, hacerse amigo de la ardilla, aprender a volar y abrazar a su mamá.</p>
+    <button class="opt opt-go" id="btn-start" type="button"><span class="emo">🐣</span> ¡Empezar el cuento!</button>
+  </div>
+</section>
+
+<!-- CONTROLES -->
+<div class="play" id="play" hidden>
+  <div class="play-wrap" id="play-wrap"></div>
+</div>
+
+<!-- FINAL -->
+<section class="panel" id="final" hidden>
+  <div class="card">
+    <p class="kicker"><span class="dot"></span>Colorín colorado</p>
+    <h1>¡El patito abrazó a <span class="accent">Mamá Pata</span>!</h1>
+    <p class="lead">Volvió feliz a su casita y a su amiga ardilla en el valle, y ahora se visitan siempre con mucho amor.</p>
+    <div class="badges-final">
+      <span>⭐ Valentía</span>
+      <span>🧡 Amistad</span>
+      <span>💛 Amor de mamá</span>
+    </div>
+    <button class="opt opt-go" id="btn-restart" type="button"><span class="emo">🔄</span> Jugar otra vez</button>
+  </div>
+</section>
+
+<script>
+(function(){
+  /* =========================================================
+     1. AUDIO WEB + VOZ EN ESPAÑOL (100% AUTOCONTENIDO)
+     ========================================================= */
+  var audioCtx = null;
+  var soundOn = true;
+  var musicTimer = null;
+
+  function ensureAudio(){
+    if(!soundOn) return null;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }catch(e){ return null; }
+  }
+
+  function tone(freq, dur, type, vol, slide){
+    var ctx = ensureAudio(); if(!ctx) return;
+    var o = ctx.createOscillator(), g = ctx.createGain(), now = ctx.currentTime;
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, now);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide, now + dur);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(vol || 0.12, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(now); o.stop(now + dur + 0.03);
+  }
+
+  var SFX = {
+    crack: function(){ tone(220,0.09,'triangle',0.2,95); setTimeout(function(){tone(500,0.07,'square',0.08,220);},45); },
+    quack: function(){ tone(540,0.13,'sawtooth',0.08,350); setTimeout(function(){tone(510,0.14,'sawtooth',0.07,330);},155); },
+    star:  function(){ [523,659,784,1046].forEach(function(f,i){ setTimeout(function(){tone(f,0.24,'sine',0.12);}, i*90); }); },
+    pop:   function(){ tone(390,0.11,'sine',0.14,680); },
+    splash:function(){ tone(280,0.15,'sine',0.12,160); setTimeout(function(){tone(420,0.13,'triangle',0.1,250);},80); },
+    flap:  function(){ tone(260,0.15,'triangle',0.13,470); },
+    boing: function(){ tone(210,0.22,'sine',0.15,130); },
+    sheep: function(){ tone(320,0.14,'sawtooth',0.05,350); setTimeout(function(){tone(340,0.16,'sawtooth',0.05,295);},130); },
+    cat:   function(){ tone(610,0.25,'sine',0.11,420); },
+    hug:   function(){ [392,494,587,784,988].forEach(function(f,i){ setTimeout(function(){tone(f,0.32,'sine',0.12);}, i*105); }); }
+  };
+
+  function startMusic(){
+    if(musicTimer) return;
+    var notes = [523,659,587,784,659,523,440,494], idx = 0;
+    musicTimer = setInterval(function(){
+      if(!soundOn || !audioCtx || audioCtx.state !== 'running') return;
+      tone(notes[idx % notes.length], 0.42, 'sine', 0.028);
+      idx++;
+    }, 950);
+  }
+
+  var lastSpoken = '', lastSpeaker = '', lastColor = '#FFC94A';
+  function speak(text, speaker, color, rate, pitch){
+    lastSpoken = text; lastSpeaker = speaker || ''; lastColor = color || '#FFC94A';
+    var sub = document.getElementById('subs');
+    sub.style.setProperty('--c', lastColor);
+    sub.querySelector('b').textContent = lastSpeaker;
+    sub.querySelector('span').textContent = text;
+    sub.hidden = false;
+    if(!soundOn || !('speechSynthesis' in window)) return;
+    try{
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'es-ES'; u.rate = rate || 0.96; u.pitch = pitch || 1.08;
+      var vs = window.speechSynthesis.getVoices();
+      var es = vs.find(function(v){ return v.lang.indexOf('es')===0 && /female|paulina|monica|helena|sabina|lucia|laura/i.test(v.name); })
+            || vs.find(function(v){ return v.lang.indexOf('es')===0; });
+      if(es) u.voice = es;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  document.getElementById('btn-snd').addEventListener('click', function(){
+    soundOn = !soundOn;
+    this.setAttribute('aria-pressed', String(soundOn));
+    this.textContent = soundOn ? '🔊 Sonido' : '🔇 Silencio';
+    if(!soundOn && 'speechSynthesis' in window) try{window.speechSynthesis.cancel();}catch(e){}
+    if(soundOn){ ensureAudio(); SFX.pop(); }
+  });
+
+  /* =========================================================
+     2. MOTOR ILUSTRADO ESTILO PLASTILINA 3D EN CANVAS 2D
+     ========================================================= */
+  var canvas = document.getElementById('scene');
+  var ctx = canvas.getContext('2d');
+  var W = 1, H = 1;
+  function resize(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Estado animado de la escena (coordenadas normalizadas 0..1)
+  var S = {
+    mode: 'cover', // cover, egg, squirrel, moon, tree, friends, reunion
+    skyTop: '#6CC4F6', skyBot: '#CBEFFF', night: false, sunset: false,
+    eggX: 0.5, eggY: 0.52, eggCrack: 0, eggShake: 0, showEgg: true,
+    duckX: 0.5, duckY: 0.62, duckTargetX: 0.5, duckTargetY: 0.62,
+    duckFlip: 1, showDuck: false, duckPack: false, duckFeather: false, flapBoost: 0,
+    showCave: false, showLeaves: false, showSquirrel: false,
+    showTree: false, showSheep: false, showCat: false,
+    showMama: false, mamaX: 0.68, mamaTargetX: 0.68,
+    showHearts: false, particles: []
+  };
+
+  function spawnBurst(nx, ny, colors, count){
+    for(var i=0;i<(count||16);i++){
+      var a = (Math.PI*2*i)/(count||16) + Math.random()*0.3;
+      var sp = 2 + Math.random()*4.5;
+      S.particles.push({
+        x: nx*W, y: ny*H, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 2.5,
+        r: 5 + Math.random()*7, col: colors[i % colors.length], life: 1
+      });
+    }
+  }
+
+  // Esfera estilo plastilina 3D con luz especular
+  function clayOval(x, y, rx, ry, colLight, colDark, rot){
+    ctx.save();
+    ctx.translate(x, y);
+    if(rot) ctx.rotate(rot);
+    var g = ctx.createRadialGradient(-rx*0.32, -ry*0.35, rx*0.1, 0, 0, Math.max(rx, ry)*1.15);
+    g.addColorStop(0, colLight);
+    g.addColorStop(1, colDark);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI*2);
+    ctx.fill();
+    // Brillo plastilina
+    ctx.fillStyle = 'rgba(255,255,255,0.34)';
+    ctx.beginPath();
+    ctx.ellipse(-rx*0.28, -ry*0.32, rx*0.24, ry*0.14, -0.4, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawShadow(x, y, rx, ry){
+    ctx.fillStyle = 'rgba(20,45,35,0.22)';
+    ctx.beginPath();
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  function drawEyes(x1, x2, y, r){
+    [x1, x2].forEach(function(ex){
+      ctx.fillStyle = '#141B2D';
+      ctx.beginPath(); ctx.arc(ex, y, r, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(ex - r*0.28, y - r*0.28, r*0.36, 0, Math.PI*2); ctx.fill();
+    });
+  }
+
+  function drawDuckChar(cx, cy, sc, flip, bodyA, bodyB, hasPack, hasFeather, t, flap){
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(flip * sc, sc);
+    var bob = Math.sin(t * 3.2) * 3;
+    drawShadow(0, 44, 48, 12);
+
+    // Mochilita roja
+    if(hasPack){
+      clayOval(-38, -2 + bob, 22, 26, '#FF6B6B', '#C92A2A', -0.1);
+      if(hasFeather){
+        ctx.save();
+        ctx.translate(-44, -26 + bob); ctx.rotate(-0.45);
+        clayOval(0, -14, 7, 22, '#FFFFFF', '#E2E8F0', 0);
+        ctx.restore();
+      }
+    }
+    // Patitas
+    clayOval(-16, 40, 15, 7, '#FFA94D', '#E8590C', 0);
+    clayOval(16, 40, 15, 7, '#FFA94D', '#E8590C', 0);
+    // Cuerpo
+    clayOval(0, 8 + bob, 46, 38, bodyA, bodyB, 0);
+    // Alita
+    var wAng = -0.25 - Math.sin(t * (flap > 0 ? 22 : 3.5)) * (flap > 0 ? 0.75 : 0.08);
+    clayOval(-8, 10 + bob, 24, 15, bodyB, '#E09F00', wAng);
+    // Cabeza
+    clayOval(14, -36 + bob, 32, 30, bodyA, bodyB, 0);
+    // Pico naranja
+    clayOval(46, -32 + bob, 16, 9, '#FF922B', '#D9480F', 0.05);
+    // Mejilla rosada
+    ctx.fillStyle = 'rgba(255,107,107,0.35)';
+    ctx.beginPath(); ctx.ellipse(26, -24 + bob, 7, 4.5, 0, 0, Math.PI*2); ctx.fill();
+    // Ojito tierno
+    drawEyes(24, 24, -42 + bob, 5.5);
+    ctx.restore();
+  }
+
+  function drawEgg(cx, cy, sc, crack, shake, t){
+    ctx.save();
+    ctx.translate(cx, cy);
+    var ang = shake > 0 ? Math.sin(t * 45) * 0.22 * shake : Math.sin(t * 3) * 0.06;
+    ctx.rotate(ang);
+    ctx.scale(sc, sc);
+    drawShadow(0, 52, 42, 12);
+    // Nido en portada
+    if(S.mode === 'cover'){
+      clayOval(0, 44, 66, 22, '#DDA15E', '#9C6644', 0);
+    }
+    clayOval(0, 0, 42, 54, '#FFF8E8', '#E5D3B3', 0);
+    if(crack > 0){
+      ctx.strokeStyle = '#6B4F3B'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(-24, -4); ctx.lineTo(-8, 8); ctx.lineTo(4, -6);
+      if(crack >= 2){ ctx.lineTo(18, 10); ctx.lineTo(28, -2); }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawSquirrel(cx, cy, sc, t){
+    ctx.save();
+    ctx.translate(cx, cy); ctx.scale(sc, sc);
+    var b = Math.sin(t*3.8)*3;
+    drawShadow(0, 42, 38, 10);
+    // Colita esponjosa
+    clayOval(34, -4 + b, 24, 38, '#D97B48', '#8D4925', 0.35);
+    // Cuerpo + pancita
+    clayOval(0, 10 + b, 30, 34, '#E08B55', '#A65529', 0);
+    clayOval(-8, 14 + b, 15, 22, '#FFF1DC', '#EAD2B3', 0);
+    // Cabeza + orejitas
+    clayOval(-10, -28 + b, 24, 22, '#E08B55', '#A65529', 0);
+    clayOval(-20, -48 + b, 7, 13, '#D97B48', '#8D4925', -0.2);
+    clayOval(0, -48 + b, 7, 13, '#D97B48', '#8D4925', 0.2);
+    drawEyes(-20, -20, -32 + b, 4.5);
+    ctx.restore();
+  }
+
+  function drawSheep(cx, cy, sc, t){
+    ctx.save();
+    ctx.translate(cx, cy); ctx.scale(sc, sc);
+    var b = Math.sin(t*2.6)*2.5;
+    drawShadow(0, 44, 48, 11);
+    [[-24,4],[22,6],[0,-10],[-12,14],[14,14]].forEach(function(p){
+      clayOval(p[0], p[1]+b, 26, 22, '#FFFFFF', '#DCE3EC', 0);
+    });
+    clayOval(34, -8+b, 20, 18, '#475569', '#1E293B', 0);
+    drawEyes(40, 40, -12+b, 4);
+    ctx.restore();
+  }
+
+  function drawCat(cx, cy, sc, t){
+    ctx.save();
+    ctx.translate(cx, cy); ctx.scale(sc, sc);
+    var b = Math.sin(t*3.4)*3;
+    drawShadow(0, 44, 40, 10);
+    clayOval(34, 2+b, 10, 30, '#F4A261', '#D97736', 0.45);
+    clayOval(0, 12+b, 32, 34, '#FFB870', '#E07A38', 0);
+    clayOval(-6, -28+b, 26, 23, '#FFB870', '#E07A38', 0);
+    clayOval(-22, -48+b, 8, 14, '#E76F51', '#B84B31', -0.25);
+    clayOval(8, -48+b, 8, 14, '#E76F51', '#B84B31', 0.25);
+    drawEyes(-16, -2, -30+b, 4.5);
+    ctx.restore();
+  }
+
+  function render(ms){
+    var t = ms * 0.001;
+    // Cielo
+    var sky = ctx.createLinearGradient(0, 0, 0, H*0.7);
+    sky.addColorStop(0, S.skyTop);
+    sky.addColorStop(1, S.skyBot);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Estrellas + Luna en escena nocturna
+    if(S.night){
+      for(var i=0;i<36;i++){
+        var sx = ((i*197)%100)/100 * W;
+        var sy = ((i*89)%42)/100 * H + 40;
+        var a = 0.45 + 0.55*Math.sin(t*2.4 + i);
+        ctx.fillStyle = 'rgba(255,248,210,'+a+')';
+        ctx.beginPath(); ctx.arc(sx, sy, 2 + (i%3), 0, Math.PI*2); ctx.fill();
+      }
+      clayOval(W*0.8, H*0.22, 42, 42, '#FFF9DB', '#FFE066', 0);
+    } else {
+      // Nubes suaves
+      for(var c=0;c<3;c++){
+        var nx = ((t*14 + c*360) % (W+240)) - 120;
+        var ny = H*(0.17 + (c%2)*0.07);
+        clayOval(nx, ny, 48, 26, '#FFFFFF', '#E6F2FA', 0);
+        clayOval(nx-28, ny+8, 32, 20, '#FFFFFF', '#E6F2FA', 0);
+        clayOval(nx+30, ny+8, 34, 20, '#FFFFFF', '#E6F2FA', 0);
+      }
+    }
+
+    // Colina trasera
+    var hillColA = S.night ? '#2D5A43' : (S.sunset ? '#6EA85C' : '#74C668');
+    var hillColB = S.night ? '#1E3F31' : (S.sunset ? '#4A7C44' : '#4E9F4A');
+    clayOval(W*0.24, H*0.64, W*0.42, H*0.26, hillColA, hillColB, 0);
+
+    // Pradera principal
+    var gr = ctx.createLinearGradient(0, H*0.56, 0, H);
+    gr.addColorStop(0, S.night ? '#26533D' : '#80D06E');
+    gr.addColorStop(1, S.night ? '#18382A' : '#55A84E');
+    ctx.fillStyle = gr;
+    ctx.beginPath();
+    ctx.ellipse(W*0.5, H*0.92, W*0.85, H*0.42, 0, 0, Math.PI*2);
+    ctx.fill();
+
+    // Río azul a la derecha
+    ctx.fillStyle = S.night ? '#2A6F97' : '#4CC9F0';
+    ctx.beginPath();
+    ctx.moveTo(W*0.72, H*0.58);
+    ctx.quadraticCurveTo(W*0.88, H*0.72, W*0.98, H);
+    ctx.lineTo(W*0.64, H);
+    ctx.quadraticCurveTo(W*0.68, H*0.76, W*0.66, H*0.58);
+    ctx.closePath(); ctx.fill();
+
+    var unit = Math.min(W, H) / 680;
+    var sc = Math.max(0.75, Math.min(1.25, unit));
+
+    // Cuevita de piedra
+    if(S.showCave){
+      var cx = W*0.22, cy = H*0.58;
+      clayOval(cx, cy, 88*sc, 64*sc, '#CBD5E1', '#64748B', 0);
+      ctx.fillStyle = '#1E293B';
+      ctx.beginPath(); ctx.ellipse(cx+10*sc, cy+22*sc, 38*sc, 34*sc, 0, Math.PI, Math.PI*2); ctx.fill();
+      if(S.showLeaves){
+        [-22,0,20,10,-10].forEach(function(dx, idx){
+          clayOval(cx + (10+dx)*sc, cy + 44*sc, 16*sc, 7*sc, idx%2?'#F4A261':'#E76F51', '#B84B31', 0.2);
+        });
+      }
+    }
+
+    // Árbol gigante
+    if(S.showTree){
+      var tx = W*0.54, ty = H*0.56;
+      drawShadow(tx, ty+52*sc, 72*sc, 16*sc);
+      clayOval(tx, ty-10*sc, 34*sc, 78*sc, '#A46638', '#6F3F1D', 0);
+      clayOval(tx, ty-110*sc, 96*sc, 72*sc, '#43AA6A', '#236B3F', 0);
+      clayOval(tx-56*sc, ty-82*sc, 64*sc, 52*sc, '#43AA6A', '#236B3F', 0);
+      clayOval(tx+58*sc, ty-80*sc, 66*sc, 54*sc, '#43AA6A', '#236B3F', 0);
+    }
+
+    // Suavizado de movimiento del patito y mamá
+    S.duckX += (S.duckTargetX - S.duckX) * 0.08;
+    S.duckY += (S.duckTargetY - S.duckY) * 0.08;
+    S.mamaX += (S.mamaTargetX - S.mamaX) * 0.08;
+    if(S.eggShake > 0) S.eggShake = Math.max(0, S.eggShake - 0.035);
+    if(S.flapBoost > 0) S.flapBoost = Math.max(0, S.flapBoost - 0.02);
+
+    if(S.showEgg) drawEgg(W*S.eggX, H*S.eggY, sc*1.05, S.eggCrack, S.eggShake, t);
+    if(S.showSquirrel) drawSquirrel(W*0.72, H*0.60, sc*0.95, t);
+    if(S.showSheep) drawSheep(W*0.24, H*0.59, sc*0.95, t);
+    if(S.showCat) drawCat(W*0.75, H*0.60, sc*0.95, t);
+    if(S.showMama) drawDuckChar(W*S.mamaX, H*0.56, sc*1.32, -1, '#FFFDF7', '#EAE0CC', false, false, t, 0);
+    if(S.showDuck) drawDuckChar(W*S.duckX, H*S.duckY, sc*0.96, S.duckFlip, '#FFE066', '#F5B800', S.duckPack, S.duckFeather, t, S.flapBoost);
+
+    // Corazones flotando en el abrazo final
+    if(S.showHearts){
+      for(var k=0;k<7;k++){
+        var hx = W*0.5 + Math.sin(t*1.6 + k)*110*sc;
+        var hy = H*0.38 - ((t*32 + k*26) % 140);
+        ctx.font = (26*sc) + 'px serif';
+        ctx.fillText(k%2 ? '💛' : '❤️', hx, hy);
+      }
+    }
+
+    // Partículas de celebración
+    for(var p=S.particles.length-1;p>=0;p--){
+      var pt = S.particles[p];
+      pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.14; pt.life -= 0.022;
+      if(pt.life <= 0){ S.particles.splice(p,1); continue; }
+      ctx.globalAlpha = pt.life;
+      ctx.fillStyle = pt.col;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+
+  /* =========================================================
+     3. INTERFAZ Y 6 ESCENAS INTERACTIVAS DEL CUENTO
+     ========================================================= */
+  var playEl = document.getElementById('play');
+  var playWrap = document.getElementById('play-wrap');
+  var hintEl = document.getElementById('hint');
+  var hintTx = document.getElementById('hint-tx');
+  var hintDots = document.getElementById('hint-dots');
+  var activeTap = null;
+
+  function setHint(text, done, total){
+    if(!text){ hintEl.hidden = true; return; }
+    hintTx.textContent = text;
+    hintDots.innerHTML = '';
+    for(var i=0;i<total;i++){
+      var d = document.createElement('i');
+      if(i < done) d.className = 'on';
+      hintDots.appendChild(d);
+    }
+    hintEl.hidden = false;
+  }
+
+  function setButtons(items){
+    playWrap.innerHTML = '';
+    if(!items || !items.length){ playEl.hidden = true; return; }
+    items.forEach(function(it){
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt ' + (it.cls || 'opt-b');
+      b.innerHTML = (it.emo ? '<span class="emo">'+it.emo+'</span>' : '') + '<span>'+it.label+'</span>';
+      b.addEventListener('click', it.onClick);
+      playWrap.appendChild(b);
+    });
+    var rep = document.createElement('button');
+    rep.type = 'button'; rep.className = 'replay'; rep.textContent = '🔊';
+    rep.setAttribute('aria-label', 'Escuchar otra vez');
+    rep.addEventListener('click', function(){ if(lastSpoken) speak(lastSpoken, lastSpeaker, lastColor); });
+    playWrap.appendChild(rep);
+    playEl.hidden = false;
+  }
+
+  function winStar(id){
+    document.getElementById(id).classList.add('got');
+    SFX.star();
+    spawnBurst(0.5, 0.45, ['#FFC94A','#FF6B57','#4ECDC4','#FFFFFF'], 22);
+  }
+
+  function resetScene(){
+    activeTap = null;
+    S.night = false; S.sunset = false;
+    S.skyTop = '#6CC4F6'; S.skyBot = '#CBEFFF';
+    S.showEgg = false; S.showDuck = false; S.showCave = false; S.showLeaves = false;
+    S.showSquirrel = false; S.showTree = false; S.showSheep = false; S.showCat = false;
+    S.showMama = false; S.showHearts = false;
+    S.duckPack = false; S.duckFeather = false;
+    setHint(null);
+  }
+
+  function scene1_Egg(){
+    resetScene();
+    S.mode = 'egg';
+    S.showEgg = true; S.eggX = 0.5; S.eggY = 0.58; S.eggCrack = 0; S.eggShake = 1;
+    speak('Había una vez un patito con un cascarón tan duro que rodó por la colina hasta el valle. ¡Ayúdale tocando el huevito tres veces para nacer!', 'Narradora', '#FFC94A');
+    var taps = 0;
+    setHint('Toca el huevito', 0, 3);
+    var doTap = function(){
+      taps++;
+      SFX.crack();
+      S.eggCrack = taps; S.eggShake = 1.2;
+      spawnBurst(0.5, 0.56, ['#FFF8E8','#FFC94A'], 8);
+      setHint('Toca el huevito', taps, 3);
+      if(taps >= 3){
+        activeTap = null;
+        setHint(null);
+        S.showEgg = false;
+        S.showDuck = true; S.duckX = 0.5; S.duckY = 0.52; S.duckTargetX = 0.5; S.duckTargetY = 0.60; S.duckFlip = 1;
+        SFX.quack();
+        winStar('st-val');
+        speak('¡Mamá cuac! ¡Mamá cuac! El patito salió al fin del cascarón y ganó la estrella de la Valentía.', 'Patito', '#FFD43B', 1.0, 1.22);
+        setButtons([{ emo: '🐿️', label: 'Conocer a la ardilla', cls: 'opt-go', onClick: scene2_Squirrel }]);
+      }
+    };
+    activeTap = doTap;
+    setButtons([{ emo: '🥚', label: '¡Tocar el huevito!', cls: 'opt-b', onClick: doTap }]);
+  }
+
+  function scene2_Squirrel(){
+    resetScene();
+    S.mode = 'squirrel';
+    S.showCave = true; S.showSquirrel = true; S.showDuck = true;
+    S.duckX = 0.44; S.duckY = 0.61; S.duckTargetX = 0.44; S.duckTargetY = 0.61; S.duckFlip = 1;
+    speak('¡Hola patito! Vi cómo caíste de la colina. Debajo de esa piedra hay una cuevita para ti y el río está cerquita. ¿Qué hacemos primero?', 'Ardilla', '#F4A261', 0.98, 1.2);
+    setButtons([
+      { emo: '🍂', label: 'Hacer camita de hojas', cls: 'opt-b', onClick: function(){
+        SFX.pop(); S.showLeaves = true; S.duckTargetX = 0.30; S.duckFlip = -1;
+        winStar('st-ami');
+        speak('¡Qué camita tan suave! Con su amiga ardilla, el patito aprendió a cuidarse solito y ganó la estrella de la Amistad.', 'Narradora', '#4ECDC4');
+        setButtons([{ emo: '🌙', label: 'Ver la noche de luna', cls: 'opt-go', onClick: scene3_MoonPack }]);
+      }},
+      { emo: '💧', label: 'Nadar en la orillita', cls: 'opt-a', onClick: function(){
+        SFX.splash(); S.duckTargetX = 0.72; S.duckTargetY = 0.67; S.duckFlip = 1;
+        winStar('st-ami');
+        speak('¡Splash! Al patito le encantó nadar en la orillita del río con su amiga ardilla. ¡Ganaste la estrella de la Amistad!', 'Narradora', '#4ECDC4');
+        setButtons([{ emo: '🌙', label: 'Ver la noche de luna', cls: 'opt-go', onClick: scene3_MoonPack }]);
+      }}
+    ]);
+  }
+
+  function scene3_MoonPack(){
+    resetScene();
+    S.mode = 'moon'; S.night = true; S.skyTop = '#0F1C3F'; S.skyBot = '#233D70';
+    S.showCave = true; S.showLeaves = true; S.showDuck = true; S.duckPack = true;
+    S.duckX = 0.5; S.duckY = 0.61; S.duckTargetX = 0.5; S.duckTargetY = 0.61; S.duckFlip = 1;
+    speak('Una noche mirando la luna, el patito recordó a su mamá y decidió ir a buscarla. ¡Ayúdale a guardar sus tres tesoros en la mochila!', 'Narradora', '#FFE066');
+    var items = [
+      { emo: '💧', label: 'Agua de lluvia', cls: 'opt-a', done: false },
+      { emo: '🧥', label: 'Casaca y gorra', cls: 'opt-c', done: false },
+      { emo: '🪶', label: 'Pluma de mamá', cls: 'opt-b', done: false }
+    ];
+    var packed = 0;
+    setHint('Guarda en la mochila', 0, 3);
+    function renderBtns(){
+      var rem = items.filter(function(x){return !x.done;}).map(function(x){
+        return { emo: x.emo, label: x.label, cls: x.cls, onClick: function(){
+          x.done = true; packed++; SFX.pop();
+          S.duckY = 0.54;
+          if(x.label.indexOf('Pluma') >= 0) S.duckFeather = true;
+          spawnBurst(0.5, 0.55, ['#FFE066','#FFFFFF'], 10);
+          setHint('Guarda en la mochila', packed, 3);
+          if(packed >= 3){
+            setHint(null); SFX.quack();
+            speak('¡Mochila lista con la pluma de mamá! Dejó una cartita a la ardilla y salió antes del amanecer.', 'Patito', '#FFD43B', 1.0, 1.22);
+            setButtons([{ emo: '🌲', label: 'Ir al bosque', cls: 'opt-go', onClick: scene4_Tree }]);
+          } else { renderBtns(); }
+        }};
+      });
+      setButtons(rem);
+    }
+    renderBtns();
+  }
+
+  function scene4_Tree(){
+    resetScene();
+    S.mode = 'tree'; S.showTree = true; S.showDuck = true; S.duckPack = true; S.duckFeather = true;
+    S.duckX = 0.22; S.duckY = 0.62; S.duckTargetX = 0.22; S.duckTargetY = 0.62; S.duckFlip = 1;
+    speak('¡Oh no! Un árbol gigante tapa el camino. Pero el patito recordó: los patos pueden caminar, nadar ¡y también volar! Toca tres veces para aletear fuerte.', 'Narradora', '#4ECDC4');
+    var taps = 0;
+    setHint('¡Aletear fuerte!', 0, 3);
+    var doFlap = function(){
+      taps++; S.flapBoost = 1;
+      setHint('¡Aletear fuerte!', taps, 3);
+      if(taps === 1){
+        SFX.boing(); S.duckY = 0.48;
+        speak('¡Uy, me caí! Pero no me rindo, lo intento otra vez.', 'Patito', '#FFD43B', 1.0, 1.24);
+      } else if(taps === 2){
+        SFX.flap(); S.duckY = 0.36;
+        speak('¡Casi! ¡Un impulso más bien fuerte!', 'Patito', '#FFD43B', 1.0, 1.26);
+      } else {
+        activeTap = null; setHint(null);
+        SFX.star();
+        S.duckTargetX = 0.80; S.duckTargetY = 0.28;
+        spawnBurst(0.54, 0.30, ['#FFC94A','#FFFFFF','#4ECDC4'], 24);
+        setTimeout(function(){ S.duckTargetY = 0.61; }, 950);
+        speak('¡SÍII! El patito cerró los ojos, voló sobre el árbol gigante y llegó casi a la cima de la colina.', 'Narradora', '#FFC94A');
+        setButtons([{ emo: '🐑', label: 'Subir a la colina', cls: 'opt-go', onClick: scene5_Friends }]);
+      }
+    };
+    activeTap = doFlap;
+    setButtons([{ emo: '🪽', label: '¡Aletear fuerte!', cls: 'opt-b', onClick: doFlap }]);
+  }
+
+  function scene5_Friends(){
+    resetScene();
+    S.mode = 'friends'; S.showSheep = true; S.showCat = true; S.showDuck = true; S.duckPack = true; S.duckFeather = true;
+    S.duckX = 0.50; S.duckY = 0.62; S.duckTargetX = 0.50; S.duckTargetY = 0.62; S.duckFlip = 1;
+    speak('En la cima de la colina todo era enorme. ¿A quién le preguntamos dónde está Mamá Pata?', 'Patito', '#FFD43B', 1.0, 1.24);
+    setButtons([
+      { emo: '🐑', label: 'Preguntar a la Oveja', cls: 'opt-a', onClick: function(){
+        SFX.sheep(); S.duckTargetX = 0.38; S.duckFlip = -1;
+        speak('No, meeee, yo también acabo de llegar aquí, meeee. ¡Pregúntale al gatito amiguero!', 'Sra. Oveja', '#E2E8F0', 0.95, 1.12);
+      }},
+      { emo: '🐱', label: 'Preguntar al Gato', cls: 'opt-b', onClick: function(){
+        SFX.cat(); S.duckTargetX = 0.60; S.duckFlip = 1;
+        speak('¡Claro que sí! Tu mamá te buscó todos los días y nunca perdió la esperanza. ¡Ven, te llevo con ella!', 'Gato amiguero', '#F4A261', 0.98, 1.15);
+        setButtons([{ emo: '💛', label: '¡Ir con Mamá Pata!', cls: 'opt-go', onClick: scene6_Reunion }]);
+      }}
+    ]);
+  }
+
+  function scene6_Reunion(){
+    resetScene();
+    S.mode = 'reunion'; S.sunset = true; S.skyTop = '#FF9E80'; S.skyBot = '#FFE5B4';
+    S.showMama = true; S.mamaX = 0.70; S.mamaTargetX = 0.70;
+    S.showDuck = true; S.duckPack = true; S.duckFeather = true;
+    S.duckX = 0.26; S.duckY = 0.61; S.duckTargetX = 0.26; S.duckTargetY = 0.61; S.duckFlip = 1;
+    speak('Mamá Pata miraba el risco como todas las tardes. Toca el botón para que el patito la llame.', 'Narradora', '#FFC94A');
+    setButtons([{ emo: '💛', label: 'Decir: "¡Mamá, cuac!"', cls: 'opt-go', onClick: function(){
+      setButtons([]);
+      SFX.quack();
+      S.duckTargetX = 0.45; S.mamaTargetX = 0.56;
+      setTimeout(function(){
+        S.showHearts = true;
+        SFX.hug();
+        winStar('st-amo');
+      }, 450);
+      speak('¡Hijo mío, eres tú, mi pequeño! Qué orgullosa estoy de ti. Y el patito le contó de su casita en el valle y se prometieron visitarse siempre.', 'Mamá Pata', '#FFC94A', 0.94, 1.05);
+      setTimeout(function(){ document.getElementById('final').hidden = false; }, 3800);
+    }}]);
+  }
+
+  canvas.addEventListener('pointerdown', function(){
+    if(activeTap) activeTap();
+  });
+
+  document.getElementById('btn-start').addEventListener('click', function(){
+    ensureAudio(); startMusic(); SFX.pop();
+    document.getElementById('hero').hidden = true;
+    document.getElementById('stars').hidden = false;
+    scene1_Egg();
+  });
+
+  document.getElementById('btn-restart').addEventListener('click', function(){
+    document.getElementById('final').hidden = true;
+    ['st-val','st-ami','st-amo'].forEach(function(id){ document.getElementById(id).classList.remove('got'); });
+    scene1_Egg();
+  });
+})();
+</script>
+</body>
+</html>

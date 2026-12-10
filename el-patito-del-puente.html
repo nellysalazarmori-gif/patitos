@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El patito del puente y el río · Juego para Sofía</title>
+<style>
+  :root{
+    --ink:#1E293B; --navy:#1D3557; --gold:#FFC94A; --coral:#FF6B57; --mint:#4ECDC4; --card:rgba(255,253,245,.95); --nav-h:58px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+  body{font-family:'Fredoka','Nunito','Trebuchet MS',system-ui,sans-serif;color:var(--ink);background:#7CC8F8;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;user-select:none}
+  #scene{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:manipulation}
+
+  .nav{position:fixed;top:0;left:0;right:0;z-index:20;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 14px;
+    background:rgba(29,53,87,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:2px solid rgba(255,255,255,.18)}
+  .brand{display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:1rem;line-height:1.05}
+  .brand .ic{width:36px;height:36px;border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:1.25rem;box-shadow:0 3px 0 #C88D16}
+  .brand small{display:block;font-weight:600;font-size:.7rem;color:#D8F3DC}
+
+  .stars{display:flex;gap:6px;padding:3px 8px;list-style:none;margin:0;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.3);border-radius:999px}
+  .stars[hidden]{display:none}
+  .star{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.22);font-size:1rem;filter:grayscale(1);opacity:.5;transition:all .35s}
+  .star.got{background:var(--gold);filter:none;opacity:1;box-shadow:0 0 0 3px #fff,0 0 14px rgba(255,201,74,.95);transform:scale(1.12)}
+
+  .snd{display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:800;font-size:.88rem;color:var(--ink);
+    background:#fff;border:0;border-radius:999px;padding:8px 13px;box-shadow:0 3px 0 rgba(0,0,0,.22)}
+  .snd[aria-pressed="true"]{background:var(--gold)}
+
+  #subs{position:fixed;left:50%;transform:translateX(-50%);top:calc(var(--nav-h) + 10px);z-index:17;width:max-content;max-width:min(600px,92vw);
+    background:rgba(20,38,70,.92);color:#fff;border:3px solid var(--c,#FFC94A);border-radius:22px;padding:10px 18px 12px;text-align:center;
+    font-weight:800;font-size:1.12rem;line-height:1.28;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+  #subs[hidden]{display:none}
+
+  #dots{position:fixed;z-index:16;left:50%;bottom:116px;transform:translateX(-50%);display:flex;gap:8px;padding:7px 14px;
+    background:rgba(255,255,255,.92);border:3px solid var(--gold);border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+  #dots[hidden]{display:none}
+  #dots i{width:16px;height:16px;border-radius:50%;background:#E2E8F0;border:2px solid #94A3B8;display:inline-block;transition:all .25s}
+  #dots i.on{background:var(--gold);border-color:#C88D16;transform:scale(1.2);box-shadow:0 0 10px var(--gold)}
+
+  .panel{position:fixed;z-index:15;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:calc(var(--nav-h) + 12px) 14px calc(18px + env(safe-area-inset-bottom));pointer-events:none}
+  .panel[hidden]{display:none}
+  .card{pointer-events:auto;width:100%;max-width:460px;background:var(--card);border:4px solid #fff;border-radius:28px;padding:20px 22px;text-align:center;
+    box-shadow:0 8px 0 rgba(29,53,87,.16),0 18px 36px rgba(0,0,0,.24)}
+  h1{font-weight:900;color:var(--navy);margin:0 0 8px;line-height:1.08;font-size:clamp(1.65rem,5.2vw,2.25rem)}
+  h1 .accent{color:var(--coral)}
+  .lead{font-size:1rem;font-weight:700;color:#475569;margin:0 0 16px;line-height:1.38}
+
+  .play{position:fixed;z-index:18;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 12px calc(18px + env(safe-area-inset-bottom));pointer-events:none}
+  .play[hidden]{display:none}
+  .play-wrap{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;max-width:680px;flex-wrap:wrap}
+
+  /* Botones grandes luminosos para Sofía */
+  .glow-btn{pointer-events:auto;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:76px;padding:12px 28px;cursor:pointer;
+    border:4px solid #fff;border-radius:999px;color:var(--txt,#1E293B);font-family:inherit;font-weight:900;font-size:1.25rem;line-height:1.1;
+    background:radial-gradient(ellipse 70% 45% at 50% 16%,rgba(255,255,255,.85) 0,rgba(255,255,255,0) 100%),var(--bg,#FFE066);
+    box-shadow:inset 0 -7px 0 rgba(0,0,0,.14),0 8px 0 var(--sh,#C99620),0 0 26px var(--glow,rgba(255,201,74,.95));
+    animation:glowPulse 1.15s ease-in-out infinite;transition:transform .12s}
+  .glow-btn::after{content:"";position:absolute;inset:-8px;border-radius:999px;border:4px solid var(--ring,#FFF59D);opacity:.85;animation:ringOut 1.3s ease-out infinite;pointer-events:none}
+  .glow-btn:active{transform:translateY(6px) scale(.96);box-shadow:0 2px 0 var(--sh,#C99620)}
+  .glow-btn .emo{font-size:1.8rem;line-height:1}
+
+  .c-gold{--bg:#FFE066;--sh:#C99620;--glow:rgba(255,212,59,.95);--ring:#FFF3B0;--txt:#1E293B}
+  .c-coral{--bg:#FF6B57;--sh:#C53F2E;--glow:rgba(255,107,87,.92);--ring:#FFD6CF;--txt:#FFFFFF}
+  .c-blue{--bg:#74D4FF;--sh:#2B8CC4;--glow:rgba(116,212,255,.95);--ring:#D9F4FF;--txt:#0F2942}
+  .c-mint{--bg:#6FF2C2;--sh:#249E76;--glow:rgba(111,242,194,.95);--ring:#D4FFF0;--txt:#0F382B}
+  .c-pink{--bg:#FF99C8;--sh:#C84B85;--glow:rgba(255,153,200,.95);--ring:#FFE0EE;--txt:#3B1024}
+
+  @keyframes glowPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+  @keyframes ringOut{0%{transform:scale(.96);opacity:.9}100%{transform:scale(1.16);opacity:0}}
+
+  @media (max-width:600px){
+    .brand small{display:none}
+    #subs{font-size:1rem;padding:9px 14px}
+    .glow-btn{min-height:68px;font-size:1.12rem;padding:10px 22px}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="scene"></canvas>
+
+<header class="nav">
+  <div class="brand">
+    <div class="ic">🐥</div>
+    <div>Patito del Puente<small>Cuento-juego para Sofía</small></div>
+  </div>
+  <ul class="stars" id="stars" hidden>
+    <li class="star" id="s1">⭐</li>
+    <li class="star" id="s2">💧</li>
+    <li class="star" id="s3">🌈</li>
+  </ul>
+  <button class="snd" id="btn-snd" type="button" aria-pressed="true">🔊 Sonido</button>
+</header>
+
+<div id="subs" hidden></div>
+<div id="dots" hidden></div>
+
+<!-- PORTADA -->
+<section class="panel" id="hero">
+  <div class="card">
+    <h1>El patito del <span class="accent">puente y el río</span></h1>
+    <p class="lead">Toca los botones que se iluminan para ayudar al patito a nacer, cruzar el puente y nadar en el río.</p>
+    <button class="glow-btn c-coral" id="btn-start" type="button"><span class="emo">🐣</span> ¡Empezar!</button>
+  </div>
+</section>
+
+<!-- BOTÓN LUMINOSO ACTIVO -->
+<div class="play" id="play" hidden>
+  <div class="play-wrap" id="play-wrap"></div>
+</div>
+
+<!-- FINAL -->
+<section class="panel" id="final" hidden>
+  <div class="card">
+    <h1>¡Bravo, <span class="accent">Sofía</span>! 🌈</h1>
+    <p class="lead">¡Ayudaste al patito a nacer, cruzar el puente y nadar muy feliz en el río!</p>
+    <button class="glow-btn c-gold" id="btn-restart" type="button"><span class="emo">🔄</span> Jugar otra vez</button>
+  </div>
+</section>
+
+<script>
+(function(){
+  /* =========================================================
+     1. AUDIO + VOZ EN ESPAÑOL (100% AUTOCONTENIDO)
+     ========================================================= */
+  var audioCtx = null, soundOn = true, musicTimer = null;
+  function ensureAudio(){
+    if(!soundOn) return null;
+    try{
+      if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }catch(e){ return null; }
+  }
+  function tone(f, d, type, v, slide){
+    var c = ensureAudio(); if(!c) return;
+    var o = c.createOscillator(), g = c.createGain(), now = c.currentTime;
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, now);
+    if(slide) o.frequency.exponentialRampToValueAtTime(slide, now + d);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(v || 0.13, now + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, now + d);
+    o.connect(g); g.connect(c.destination); o.start(now); o.stop(now + d + 0.03);
+  }
+  var SFX = {
+    crack: function(){ tone(230,0.09,'triangle',0.2,100); setTimeout(function(){tone(520,0.07,'square',0.08,240);},45); },
+    quack: function(){ tone(560,0.12,'sawtooth',0.08,360); setTimeout(function(){tone(520,0.13,'sawtooth',0.07,340);},145); },
+    step:  function(){ tone(310,0.08,'sine',0.14,420); },
+    boing: function(){ tone(260,0.25,'sine',0.16,130); },
+    splash:function(){
+      tone(300,0.18,'sine',0.15,140);
+      setTimeout(function(){tone(480,0.16,'triangle',0.12,240);},70);
+      setTimeout(function(){tone(620,0.14,'sine',0.1,320);},140);
+    },
+    bubble:function(){ tone(420,0.1,'sine',0.12,780); setTimeout(function(){tone(560,0.1,'sine',0.1,960);},90); },
+    star:  function(){ [523,659,784,1046].forEach(function(f,i){ setTimeout(function(){tone(f,0.24,'sine',0.13);}, i*85); }); }
+  };
+  function startMusic(){
+    if(musicTimer) return;
+    var ns = [523,659,784,659,587,659,523,440], i = 0;
+    musicTimer = setInterval(function(){
+      if(!soundOn || !audioCtx || audioCtx.state !== 'running') return;
+      tone(ns[i++ % ns.length], 0.4, 'sine', 0.028);
+    }, 900);
+  }
+  function speak(text, color){
+    var sub = document.getElementById('subs');
+    sub.style.setProperty('--c', color || '#FFC94A');
+    sub.textContent = text;
+    sub.hidden = false;
+    if(!soundOn || !('speechSynthesis' in window)) return;
+    try{
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'es-ES'; u.rate = 0.96; u.pitch = 1.12;
+      var vs = window.speechSynthesis.getVoices();
+      var es = vs.find(function(v){ return v.lang.indexOf('es')===0 && /female|paulina|monica|helena|sabina|lucia|laura/i.test(v.name); })
+            || vs.find(function(v){ return v.lang.indexOf('es')===0; });
+      if(es) u.voice = es;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  }
+
+  document.getElementById('btn-snd').addEventListener('click', function(){
+    soundOn = !soundOn;
+    this.setAttribute('aria-pressed', String(soundOn));
+    this.textContent = soundOn ? '🔊 Sonido' : '🔇 Silencio';
+    if(!soundOn && 'speechSynthesis' in window) try{window.speechSynthesis.cancel();}catch(e){}
+    if(soundOn){ ensureAudio(); SFX.step(); }
+  });
+
+  /* =========================================================
+     2. ESCENA ANIMADA ESTILO PLASTILINA (PRADERA + PUENTE + RÍO)
+     ========================================================= */
+  var canvas = document.getElementById('scene'), ctx = canvas.getContext('2d');
+  var W = 1, H = 1;
+  function resize(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  var S = {
+    stage: 'cover',
+    showEgg: true, eggCrack: 0, eggShake: 0,
+    showDuck: false, duckX: 0.16, duckY: 0.54, tx: 0.16, ty: 0.54,
+    inWater: false, showFish: false, fishJump: 0, showRainbow: false,
+    bubbles: [], particles: []
+  };
+
+  function burst(nx, ny, cols, n){
+    for(var i=0;i<(n||16);i++){
+      var a = (Math.PI*2*i)/(n||16) + Math.random()*0.3, sp = 2 + Math.random()*4.8;
+      S.particles.push({ x: nx*W, y: ny*H, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 2.6, r: 5+Math.random()*7, col: cols[i%cols.length], life: 1 });
+    }
+  }
+  function addBubbles(nx, ny, n){
+    for(var i=0;i<(n||10);i++){
+      S.bubbles.push({ x: nx*W + (Math.random()-0.5)*90, y: ny*H + (Math.random()-0.5)*30, r: 7+Math.random()*14, vy: 1.2+Math.random()*1.8, life: 1 });
+    }
+  }
+
+  function clay(x, y, rx, ry, a, b, rot){
+    ctx.save(); ctx.translate(x, y); if(rot) ctx.rotate(rot);
+    var g = ctx.createRadialGradient(-rx*0.3, -ry*0.35, rx*0.1, 0, 0, Math.max(rx,ry)*1.15);
+    g.addColorStop(0, a); g.addColorStop(1, b);
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.34)';
+    ctx.beginPath(); ctx.ellipse(-rx*0.26, -ry*0.3, rx*0.24, ry*0.13, -0.35, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawDuck(cx, cy, sc, inWater, t){
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(sc, sc);
+    var bob = Math.sin(t * (inWater ? 4.2 : 3.2)) * (inWater ? 4.5 : 3);
+    if(!inWater){
+      ctx.fillStyle = 'rgba(20,45,35,0.22)';
+      ctx.beginPath(); ctx.ellipse(0, 42, 42, 10, 0, 0, Math.PI*2); ctx.fill();
+      clay(-14, 38, 13, 6, '#FFA94D', '#E8590C', 0);
+      clay(14, 38, 13, 6, '#FFA94D', '#E8590C', 0);
+    }
+    clay(0, 8 + bob, 44, 35, '#FFE066', '#F5B800', 0);
+    clay(-8, 10 + bob, 22, 14, '#FFD43B', '#E09F00', -0.25 + Math.sin(t*6)*0.12);
+    clay(14, -34 + bob, 30, 28, '#FFE066', '#F5B800', 0);
+    clay(44, -30 + bob, 15, 8.5, '#FF922B', '#D9480F', 0.05);
+    ctx.fillStyle = 'rgba(255,107,107,0.38)';
+    ctx.beginPath(); ctx.ellipse(25, -22 + bob, 7, 4.5, 0, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#141B2D'; ctx.beginPath(); ctx.arc(23, -40 + bob, 5.5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(21.5, -41.5 + bob, 2, 0, Math.PI*2); ctx.fill();
+    if(inWater){
+      // Onditas de agua alrededor del patito
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.ellipse(0, 26 + bob*0.3, 52 + Math.sin(t*5)*5, 11, 0, 0, Math.PI); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function render(ms){
+    var t = ms * 0.001;
+    var unit = Math.min(W, H) / 680;
+    var sc = Math.max(0.75, Math.min(1.22, unit));
+
+    // Cielo
+    var sky = ctx.createLinearGradient(0, 0, 0, H*0.65);
+    sky.addColorStop(0, '#6BC5F8'); sky.addColorStop(1, '#D4F2FF');
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+    // Sol sonriente
+    clay(W*0.85, H*0.17, 36*sc, 36*sc, '#FFF3B0', '#FFC94A', 0);
+
+    // Arcoíris al final
+    if(S.showRainbow){
+      var cols = ['#FF6B6B','#FFA94D','#FFD43B','#69DB7C','#4DABF7','#B197FC'];
+      cols.forEach(function(col, idx){
+        ctx.strokeStyle = col; ctx.lineWidth = 11*sc; ctx.globalAlpha = 0.78;
+        ctx.beginPath(); ctx.arc(W*0.5, H*0.56, (210 - idx*11)*sc, Math.PI, Math.PI*2); ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+    }
+
+    // Nubes
+    for(var c=0;c<3;c++){
+      var nx = ((t*15 + c*350) % (W+220)) - 110, ny = H*(0.16 + (c%2)*0.06);
+      clay(nx, ny, 44, 24, '#FFFFFF', '#E6F2FA', 0);
+      clay(nx-26, ny+8, 30, 18, '#FFFFFF', '#E6F2FA', 0);
+      clay(nx+28, ny+8, 32, 18, '#FFFFFF', '#E6F2FA', 0);
+    }
+
+    // Colinas de fondo
+    clay(W*0.18, H*0.58, W*0.36, H*0.2, '#74C668', '#4E9F4A', 0);
+    clay(W*0.84, H*0.58, W*0.36, H*0.2, '#74C668', '#4E9F4A', 0);
+
+    // Orillas verdes izquierda y derecha + Río azul ancho en el centro
+    ctx.fillStyle = '#6BCB63';
+    ctx.fillRect(0, H*0.56, W, H*0.44);
+
+    // Río azul ondulante en el centro
+    var rg = ctx.createLinearGradient(0, H*0.56, 0, H);
+    rg.addColorStop(0, '#4CC9F0'); rg.addColorStop(1, '#219EBC');
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.moveTo(W*0.32, H*0.56);
+    ctx.lineTo(W*0.72, H*0.56);
+    ctx.quadraticCurveTo(W*0.82, H*0.78, W*0.86, H);
+    ctx.lineTo(W*0.18, H);
+    ctx.quadraticCurveTo(W*0.24, H*0.76, W*0.32, H*0.56);
+    ctx.closePath(); ctx.fill();
+
+    // Brillos de agua en el río
+    ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    for(var w=0;w<4;w++){
+      var wy = H*(0.65 + w*0.075), wx = W*(0.42 + (w%2)*0.12) + Math.sin(t*2 + w)*14;
+      ctx.beginPath(); ctx.moveTo(wx-24, wy); ctx.lineTo(wx+24, wy); ctx.stroke();
+    }
+
+    // PUENTE DE MADERA arqueado cruzando el río
+    ctx.save();
+    ctx.strokeStyle = '#9C6644'; ctx.lineWidth = 18*sc; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(W*0.24, H*0.58);
+    ctx.quadraticCurveTo(W*0.52, H*0.47, W*0.78, H*0.58);
+    ctx.stroke();
+    // Barandal del puente
+    ctx.strokeStyle = '#DDA15E'; ctx.lineWidth = 6*sc;
+    ctx.beginPath();
+    ctx.moveTo(W*0.26, H*0.53);
+    ctx.quadraticCurveTo(W*0.52, H*0.42, W*0.76, H*0.53);
+    ctx.stroke();
+    for(var p=0;p<=6;p++){
+      var frac = p/6;
+      var px = W*(0.26 + frac*0.50);
+      var py = H*(0.575 - Math.sin(frac*Math.PI)*0.068);
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 28*sc); ctx.stroke();
+    }
+    ctx.restore();
+
+    // Huevito en la orilla izquierda
+    if(S.showEgg){
+      ctx.save();
+      ctx.translate(W*0.18, H*0.55);
+      var ang = S.eggShake > 0 ? Math.sin(t*45)*0.22*S.eggShake : Math.sin(t*3)*0.06;
+      ctx.rotate(ang); ctx.scale(sc, sc);
+      clay(0, 38, 56, 18, '#DDA15E', '#9C6644', 0);
+      clay(0, 0, 38, 48, '#FFF8E8', '#E5D3B3', 0);
+      if(S.eggCrack > 0){
+        ctx.strokeStyle = '#6B4F3B'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-22,-4); ctx.lineTo(-6,8); ctx.lineTo(6,-6);
+        if(S.eggCrack >= 2){ ctx.lineTo(18,9); ctx.lineTo(25,-2); }
+        ctx.stroke();
+      }
+      ctx.restore();
+      if(S.eggShake > 0) S.eggShake = Math.max(0, S.eggShake - 0.035);
+    }
+
+    // Pececito saltando en el río
+    if(S.showFish){
+      var fy = H*0.74 - Math.sin(S.fishJump * Math.PI) * 90 * sc;
+      var fx = W*0.65;
+      ctx.save(); ctx.translate(fx, fy); ctx.scale(sc, sc);
+      clay(0, 0, 26, 16, '#FF922B', '#E8590C', -0.2);
+      clay(24, 0, 12, 14, '#FFA94D', '#D9480F', 0.2);
+      ctx.fillStyle = '#141B2D'; ctx.beginPath(); ctx.arc(-10, -4, 3.5, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+      if(S.fishJump > 0) S.fishJump = Math.max(0, S.fishJump - 0.025);
+    }
+
+    // Movimiento suave del patito
+    S.duckX += (S.tx - S.duckX) * 0.09;
+    S.duckY += (S.ty - S.duckY) * 0.09;
+    if(S.showDuck) drawDuck(W*S.duckX, H*S.duckY, sc*0.95, S.inWater, t);
+
+    // Burbujas
+    for(var b=S.bubbles.length-1;b>=0;b--){
+      var bb = S.bubbles[b];
+      bb.y -= bb.vy; bb.x += Math.sin(t*4 + b)*0.6; bb.life -= 0.012;
+      if(bb.life <= 0){ S.bubbles.splice(b,1); continue; }
+      ctx.strokeStyle = 'rgba(255,255,255,'+bb.life+')'; ctx.lineWidth = 3;
+      ctx.fillStyle = 'rgba(200,245,255,'+(bb.life*0.45)+')';
+      ctx.beginPath(); ctx.arc(bb.x, bb.y, bb.r, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    }
+
+    // Partículas
+    for(var k=S.particles.length-1;k>=0;k--){
+      var pt = S.particles[k];
+      pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.14; pt.life -= 0.022;
+      if(pt.life <= 0){ S.particles.splice(k,1); continue; }
+      ctx.globalAlpha = pt.life; ctx.fillStyle = pt.col;
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI*2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+
+  /* =========================================================
+     3. BOTONES QUE APARECEN Y SE ILUMINAN PARA SOFÍA
+     ========================================================= */
+  var playEl = document.getElementById('play');
+  var playWrap = document.getElementById('play-wrap');
+  var dotsEl = document.getElementById('dots');
+
+  function setDots(done, total){
+    if(!total){ dotsEl.hidden = true; return; }
+    dotsEl.innerHTML = '';
+    for(var i=0;i<total;i++){
+      var el = document.createElement('i');
+      if(i < done) el.className = 'on';
+      dotsEl.appendChild(el);
+    }
+    dotsEl.hidden = false;
+  }
+
+  function showGlowingButton(emo, label, cls, onClick){
+    playWrap.innerHTML = '';
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'glow-btn ' + cls;
+    b.innerHTML = '<span class="emo">' + emo + '</span><span>' + label + '</span>';
+    b.addEventListener('click', onClick);
+    playWrap.appendChild(b);
+    playEl.hidden = false;
+  }
+
+  function step1_Hatch(){
+    S.showEgg = true; S.eggCrack = 0; S.eggShake = 1;
+    S.showDuck = false; S.inWater = false; S.showFish = false; S.showRainbow = false;
+    var taps = 0;
+    setDots(0, 3);
+    speak('¡Mira el huevito, Sofía! Toca el botón brillante para ayudar al patito a nacer.', '#FFC94A');
+    showGlowingButton('🥚', '¡Romper cascarón!', 'c-gold', function(){
+      taps++; SFX.crack(); S.eggCrack = taps; S.eggShake = 1.2;
+      burst(0.18, 0.54, ['#FFF8E8','#FFC94A'], 10);
+      setDots(taps, 3);
+      if(taps >= 3){
+        setDots(0, 0);
+        S.showEgg = false; S.showDuck = true;
+        S.duckX = 0.18; S.duckY = 0.50; S.tx = 0.18; S.ty = 0.55;
+        SFX.quack(); SFX.star();
+        document.getElementById('s1').classList.add('got');
+        burst(0.18, 0.52, ['#FFC94A','#FF6B57','#FFFFFF'], 22);
+        speak('¡Cuac, cuac! ¡Nació el patito! Ahora toca el botón para caminar hacia el puente.', '#FFE066');
+        step2_Bridge();
+      }
+    });
+  }
+
+  function step2_Bridge(){
+    var steps = 0;
+    setDots(0, 3);
+    showGlowingButton('🐾', '¡Caminar al puente!', 'c-mint', function(){
+      steps++;
+      setDots(steps, 3);
+      if(steps === 1){
+        SFX.step(); S.tx = 0.34; S.ty = 0.52;
+        speak('¡Pat, pat, pat! El patito sube al puentecito de madera.', '#6FF2C2');
+      } else if(steps === 2){
+        SFX.step(); S.tx = 0.52; S.ty = 0.48;
+        speak('¡Ya está en el medio del puente! Un pasito más...', '#6FF2C2');
+      } else {
+        setDots(0, 0);
+        SFX.boing();
+        S.tx = 0.52; S.ty = 0.39;
+        setTimeout(function(){
+          SFX.splash();
+          S.inWater = true; S.tx = 0.50; S.ty = 0.72;
+          burst(0.50, 0.72, ['#FFFFFF','#74D4FF','#4CC9F0'], 24);
+          addBubbles(0.50, 0.72, 12);
+          speak('¡Uy, SPLASH! ¡El patito se cayó al río! Toca el botón azul para ayudarle a nadar.', '#74D4FF');
+          step3_Swim();
+        }, 320);
+      }
+    });
+  }
+
+  function step3_Swim(){
+    var swimStep = 0;
+    setDots(0, 3);
+    function nextSwimBtn(){
+      if(swimStep === 0){
+        showGlowingButton('💧', '¡Nadar en el río!', 'c-blue', function(){
+          swimStep = 1; SFX.splash(); SFX.quack();
+          S.tx = 0.38; S.ty = 0.75; addBubbles(0.38, 0.75, 10);
+          setDots(1, 3);
+          speak('¡Qué bien nada! ¡Mueve sus patitas en el agua! Toca para hacer burbujas.', '#74D4FF');
+          nextSwimBtn();
+        });
+      } else if(swimStep === 1){
+        showGlowingButton('🫧', '¡Hacer burbujas!', 'c-pink', function(){
+          swimStep = 2; SFX.bubble();
+          S.tx = 0.58; S.ty = 0.74; addBubbles(0.55, 0.72, 18);
+          setDots(2, 3);
+          speak('¡Burbujas de colores! ¡Mira, viene un pececito amigo! Toca para saludarlo.', '#FF99C8');
+          nextSwimBtn();
+        });
+      } else {
+        showGlowingButton('🐟', '¡Saludar al pececito!', 'c-gold', function(){
+          setDots(0, 0);
+          S.showFish = true; S.fishJump = 1;
+          SFX.star(); SFX.quack();
+          document.getElementById('s2').classList.add('got');
+          burst(0.62, 0.68, ['#FFC94A','#FF922B','#74D4FF'], 22);
+          speak('¡Hola pececito! ¡El patito ya sabe nadar solito! Toca el botón para llegar a la orilla.', '#FFC94A');
+          step4_Celebrate();
+        });
+      }
+    }
+    nextSwimBtn();
+  }
+
+  function step4_Celebrate(){
+    showGlowingButton('🌈', '¡Llegar a la orilla!', 'c-coral', function(){
+      playEl.hidden = true;
+      S.inWater = false; S.tx = 0.84; S.ty = 0.56; S.showRainbow = true;
+      SFX.star(); SFX.quack();
+      document.getElementById('s3').classList.add('got');
+      burst(0.5, 0.42, ['#FF6B57','#FFC94A','#6FF2C2','#74D4FF','#FF99C8'], 32);
+      speak('¡Bravo, Sofía! ¡Lo lograste! El patito salió del agua muy feliz bajo el arcoíris.', '#FFC94A');
+      setTimeout(function(){ document.getElementById('final').hidden = false; }, 2200);
+    });
+  }
+
+  document.getElementById('btn-start').addEventListener('click', function(){
+    ensureAudio(); startMusic(); SFX.step();
+    document.getElementById('hero').hidden = true;
+    document.getElementById('stars').hidden = false;
+    step1_Hatch();
+  });
+
+  document.getElementById('btn-restart').addEventListener('click', function(){
+    document.getElementById('final').hidden = true;
+    ['s1','s2','s3'].forEach(function(id){ document.getElementById(id).classList.remove('got'); });
+    step1_Hatch();
+  });
+})();
+</script>
+</body>
+</html>
