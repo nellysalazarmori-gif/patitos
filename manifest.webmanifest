@@ -1,0 +1,20 @@
+{
+  "name": "Juegos de Patitos",
+  "short_name": "Patitos",
+  "start_url": "/patitos/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#FEF08A",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
